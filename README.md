@@ -70,7 +70,6 @@ se-infra-core/
 │       ├── playbooks/
 │       │   ├── inspect.yml
 │       │   ├── bootstrap.yml
-│       │   ├── k3s-preflight.yml
 │       │   ├── k3s-networking.yml
 │       │   ├── k3s.yml
 │       │   └── workstation.yml
