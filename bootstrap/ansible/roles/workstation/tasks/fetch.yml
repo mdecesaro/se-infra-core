@@ -1,0 +1,6 @@
+---
+- name: Fetch K3s kubeconfig from Raspberry Pi
+  ansible.builtin.fetch:
+    src: "{{ workstation_kubeconfig_source }}"
+    dest: "{{ workstation_kubeconfig_file }}"
+    flat: true

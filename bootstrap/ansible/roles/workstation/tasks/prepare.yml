@@ -1,0 +1,6 @@
+---
+- name: Create Kubernetes configuration directory
+  ansible.builtin.file:
+    path: "{{ workstation_kubeconfig_dir }}"
+    state: directory
+    mode: "0700"

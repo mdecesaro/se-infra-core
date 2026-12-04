@@ -1,0 +1,39 @@
+---
+- name: Prepare Kubernetes administration workstation
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  become: false
+
+  roles:
+    - workstation
+
+- name: Retrieve and configure Kubernetes access
+  hosts: ml-server
+  gather_facts: false
+  become: true
+
+  vars:
+    workstation_kubeconfig_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.kube"
+    workstation_kubeconfig_file: "{{ workstation_kubeconfig_dir }}/config"
+
+  tasks:
+    - name: Fetch kubeconfig
+      ansible.builtin.include_role:
+        name: workstation
+        tasks_from: fetch
+
+    - name: Configure Kubernetes API server address
+      ansible.builtin.replace:
+        path: "{{ workstation_kubeconfig_file }}"
+        regexp: 'server: https://{{ k3s_internal_host | regex_escape }}:{{ k3s_api_port }}'
+        replace: "server: https://{{ ansible_host }}:{{ k3s_api_port }}"
+      delegate_to: localhost
+      become: false
+
+    - name: Secure local kubeconfig permissions
+      ansible.builtin.file:
+        path: "{{ workstation_kubeconfig_file }}"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
