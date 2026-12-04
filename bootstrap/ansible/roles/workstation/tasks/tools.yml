@@ -1,0 +1,5 @@
+---
+- name: Install Helm on macOS workstation
+  community.general.homebrew:
+    name: "{{ workstation_helm_package }}"
+    state: "{{ workstation_helm_state }}"

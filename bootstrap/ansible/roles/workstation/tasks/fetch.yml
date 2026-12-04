@@ -1,6 +1,42 @@
 ---
-- name: Fetch K3s kubeconfig from Raspberry Pi
+- name: Inspect remote K3s kubeconfig
+  ansible.builtin.stat:
+    path: "{{ workstation_kubeconfig_source }}"
+    checksum_algorithm: sha1
+  register: remote_kubeconfig
+
+- name: Inspect local source kubeconfig
+  ansible.builtin.stat:
+    path: "{{ workstation_kubeconfig_source_file }}"
+    checksum_algorithm: sha1
+  delegate_to: localhost
+  become: false
+  register: local_kubeconfig
+
+- name: Fetch K3s kubeconfig when changed
   ansible.builtin.fetch:
     src: "{{ workstation_kubeconfig_source }}"
-    dest: "{{ workstation_kubeconfig_file }}"
+    dest: "{{ workstation_kubeconfig_source_file }}"
     flat: true
+  when: >
+    not local_kubeconfig.stat.exists or
+    remote_kubeconfig.stat.checksum != local_kubeconfig.stat.checksum
+  register: kubeconfig_fetch
+
+- name: Secure local source kubeconfig permissions
+  ansible.builtin.file:
+    path: "{{ workstation_kubeconfig_source_file }}"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: kubeconfig_fetch.changed
+  
+- name: Update local kubeconfig from source
+  ansible.builtin.copy:
+    src: "{{ workstation_kubeconfig_source_file }}"
+    dest: "{{ workstation_kubeconfig_file }}"
+    remote_src: false
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: kubeconfig_fetch.changed

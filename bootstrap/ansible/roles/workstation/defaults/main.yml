@@ -3,5 +3,10 @@
 workstation_kubeconfig_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/.kube"
 workstation_kubeconfig_file: "{{ workstation_kubeconfig_dir }}/config"
 
-# SSH source
+# K3s configuration source
 workstation_kubeconfig_source: /etc/rancher/k3s/k3s.yaml
+workstation_kubeconfig_source_file: "{{ workstation_kubeconfig_dir }}/k3s-source.yaml"
+
+# Helm configuration
+workstation_helm_package: helm
+workstation_helm_state: present

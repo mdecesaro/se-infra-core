@@ -30,6 +30,7 @@
         replace: "server: https://{{ ansible_host }}:{{ k3s_api_port }}"
       delegate_to: localhost
       become: false
+      when: kubeconfig_fetch.changed
 
     - name: Secure local kubeconfig permissions
       ansible.builtin.file:
